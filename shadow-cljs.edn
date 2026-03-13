@@ -10,8 +10,8 @@
   {:target    :browser
    :output-dir "public/js"
    :asset-path "/js"
-   :modules   {:main {:init-fn fcis.app.browser/init}}
-   :devtools  {:after-load fcis.app.browser/init}}
+   :modules   {:main {:init-fn voice.app.browser/init}}
+   :devtools  {:after-load voice.app.browser/init}}
 
   ;; Node.js test runner — runs all *-test namespaces
   :test

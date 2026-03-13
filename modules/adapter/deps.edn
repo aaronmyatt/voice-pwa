@@ -1,7 +1,7 @@
 {:paths ["src"]
  :deps {org.clojure/clojure {:mvn/version "1.12.0"}
         metosin/malli       {:mvn/version "0.20.0"}
-        fcis/core           {:local/root "../core"}}
+        voice/core           {:local/root "../core"}}
  :aliases
  {:test
   {:extra-paths ["test" "../../shared/src"]

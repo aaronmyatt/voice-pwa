@@ -2,44 +2,257 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FCIS Browser Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Voice Relay</title>
+  <link rel="manifest" href="/manifest.json">
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
-    code { background: #f0f0f0; padding: 0.2em 0.4em; border-radius: 3px; }
-    pre { background: #f0f0f0; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+    /* --- Reset & Base --- */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: #0f0f23;
+      color: #e0e0e0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* --- Layout --- */
+    .view {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #fff;
+    }
+
+    /* --- Status indicator --- */
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: #888;
+      margin-bottom: 2rem;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot.green { background: #4ade80; }
+    .dot.red { background: #ef4444; }
+
+    /* --- Record button --- */
+    .record-btn {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 3px solid #e94560;
+      background: transparent;
+      color: #e94560;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 2rem auto;
+      display: block;
+      transition: all 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .record-btn:active {
+      transform: scale(0.95);
+    }
+
+    .record-btn.recording {
+      background: #e94560;
+      color: #fff;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(233, 69, 96, 0.4); }
+      50% { box-shadow: 0 0 0 20px rgba(233, 69, 96, 0); }
+    }
+
+    /* --- Speech status --- */
+    .speech-status {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #888;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    /* --- Transcript display --- */
+    .transcript-box {
+      flex: 0;
+      margin-top: 1.5rem;
+    }
+
+    .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #666;
+      margin-bottom: 0.5rem;
+    }
+
+    .transcript-text {
+      background: #1a1a2e;
+      border-radius: 12px;
+      padding: 1.25rem;
+      min-height: 120px;
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    .transcript-text .final { color: #e0e0e0; }
+    .transcript-text .interim { color: #888; font-style: italic; }
+    .transcript-text .placeholder { color: #444; }
+
+    /* --- Error --- */
+    .error {
+      background: #2d1b1b;
+      border: 1px solid #e94560;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: #e94560;
+    }
+
+    /* --- Dashboard --- */
+    .transcript-feed {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .transcript-card {
+      background: #1a1a2e;
+      border-radius: 12px;
+      padding: 1.25rem;
+      position: relative;
+    }
+
+    .merged-text {
+      font-size: 1.05rem;
+      line-height: 1.5;
+      margin-bottom: 0.75rem;
+    }
+
+    .meta {
+      font-size: 0.75rem;
+      color: #666;
+      margin-bottom: 0.5rem;
+    }
+    .meta .source { color: #555; }
+
+    .copy-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: #2a2a4a;
+      border: 1px solid #3a3a5a;
+      color: #aaa;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: #e94560;
+      color: #fff;
+      border-color: #e94560;
+    }
+
+    .empty {
+      text-align: center;
+      color: #444;
+      padding: 4rem 1rem;
+      font-size: 1rem;
+    }
+
+    /* --- Nav (bottom, for switching views) --- */
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      background: #1a1a2e;
+      border-top: 1px solid #2a2a4a;
+      padding: 0.5rem 0;
+      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .nav a {
+      flex: 1;
+      text-align: center;
+      padding: 0.75rem;
+      color: #666;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+
+    .nav a.active { color: #e94560; }
+    .nav a:hover { color: #aaa; }
   </style>
 </head>
 <body>
-  <h1>FCIS Browser Demo</h1>
-  <p>Open your browser's <strong>Developer Console</strong> (F12 or Cmd+Option+J) to see the output.</p>
-  <p>The same pure Core functions that run on the JVM are running here in JavaScript.
-     Only the Adapter layer differs &mdash; file-based storage on JVM, atom-based in-memory storage here.</p>
+  <div id="app">
+    <div class="view" style="align-items:center;justify-content:center;">
+      <p style="color:#444;">Loading...</p>
+    </div>
+  </div>
 
-  <h2>What's happening</h2>
-  <pre>
-Core (pure, .cljc)     &rarr; validates &amp; creates users
-Adapter (.cljs)        &rarr; stores users in an atom (in-memory)
-App (.cljc)            &rarr; wires Core + Adapter together
-  </pre>
-
-  <h2>Try it yourself</h2>
-  <p>In the console, you can call functions directly:</p>
-  <pre>
-// Register a user through the full stack
-fcis.app.main.register_user_BANG_({
-  "store-dir": "demo",
-  name: "Charlie",
-  email: "charlie@example.com"
-})
-
-// List all users
-fcis.app.main.list_all_users({"store-dir": "demo"})
-
-// Pure validation (Core layer)
-fcis.core.user.validate_email("test@example.com")
-  </pre>
+  <!-- Bottom navigation -->
+  <nav class="nav">
+    <a href="#/record" id="nav-record">Record</a>
+    <a href="#/dashboard" id="nav-dashboard">Dashboard</a>
+  </nav>
 
   <script src="/js/main.js"></script>
+  <script>
+    // Register service worker for PWA install
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js')
+        .then(() => console.log('Service worker registered'))
+        .catch(e => console.warn('SW registration failed:', e));
+    }
+
+    // Highlight active nav link
+    function updateNav() {
+      const hash = window.location.hash || '#/record';
+      document.querySelectorAll('.nav a').forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === hash);
+      });
+    }
+    window.addEventListener('hashchange', updateNav);
+    updateNav();
+  </script>
 </body>
 </html>

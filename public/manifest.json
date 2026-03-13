@@ -1,0 +1,17 @@
+{
+  "name": "Voice Relay",
+  "short_name": "Voice",
+  "description": "Speak into your phone, transcribe, and relay text to your computer",
+  "start_url": "/#/record",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0f23",
+  "theme_color": "#e94560",
+  "icons": [
+    {
+      "src": "/icon-192.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

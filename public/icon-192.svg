@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="32" fill="#0f0f23"/>
+  <circle cx="96" cy="80" r="24" fill="none" stroke="#e94560" stroke-width="4"/>
+  <rect x="88" y="56" width="16" height="48" rx="8" fill="#e94560"/>
+  <path d="M72 88 a24 24 0 0 0 48 0" fill="none" stroke="#e94560" stroke-width="4" stroke-linecap="round"/>
+  <line x1="96" y1="112" x2="96" y2="128" stroke="#e94560" stroke-width="4" stroke-linecap="round"/>
+  <line x1="80" y1="128" x2="112" y2="128" stroke="#e94560" stroke-width="4" stroke-linecap="round"/>
+  <text x="96" y="160" text-anchor="middle" fill="#e94560" font-family="system-ui" font-size="18" font-weight="600">VOICE</text>
+</svg>

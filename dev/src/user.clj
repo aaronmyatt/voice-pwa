@@ -3,11 +3,11 @@
 
    Start a REPL with: bb nrepl
    Then this namespace is loaded automatically."
-  (:require [fcis.core.user :as user]
-            [fcis.core.schemas :as core-schemas]
-            [fcis.adapter.user-store :as store]
-            [fcis.app.main :as app]
-            [fcis.schemas.common :as common]
+  (:require [voice.core.user :as user]
+            [voice.core.schemas :as core-schemas]
+            [voice.adapter.user-store :as store]
+            [voice.app.main :as app]
+            [voice.schemas.common :as common]
             [malli.core :as m]
             [malli.dev :as dev]))
 
@@ -21,9 +21,9 @@
   (println)
   (println "Available namespaces:")
   (println "  user/...         — this namespace (REPL helpers)")
-  (println "  fcis.core.user   — pure user functions")
-  (println "  fcis.adapter.user-store — user persistence")
-  (println "  fcis.app.main    — application wiring")
+  (println "  voice.core.user   — pure user functions")
+  (println "  voice.adapter.user-store — user persistence")
+  (println "  voice.app.main    — application wiring")
   :ready)
 
 ;; ---- REPL Examples ----
@@ -39,12 +39,12 @@
   ;; => {:id "..." :name "Alice" :email "alice@example.com" :created-at ...}
 
   ;; Try adapter functions
-  (store/save-user! "/tmp/fcis-dev" (user/create-user "Bob" "bob@example.com"))
+  (store/save-user! "/tmp/voice-dev" (user/create-user "Bob" "bob@example.com"))
 
-  (store/list-users "/tmp/fcis-dev")
+  (store/list-users "/tmp/voice-dev")
 
   ;; Try app functions
-  (app/register-user! {:store-dir "/tmp/fcis-dev"
+  (app/register-user! {:store-dir "/tmp/voice-dev"
                         :name "Charlie"
                         :email "charlie@example.com"})
   )

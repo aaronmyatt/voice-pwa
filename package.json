@@ -1,5 +1,5 @@
 {
-  "name": "clojure-fcis",
+  "name": "clojure-voice",
   "version": "0.1.0",
   "private": true,
   "description": "FCIS project template with ClojureScript support",

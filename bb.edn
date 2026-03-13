@@ -24,20 +24,33 @@
   ;; --- CLI per layer ---
   core:cli
   {:doc  "CLI for Core layer functions. Usage: bb core:cli list|describe|run [args...]"
-   :task (apply shell "clojure -M:cli/core" "--namespaces" "fcis.core.user" "--" *command-line-args*)}
+   :task (apply shell "clojure -M:cli/core" "--namespaces" "voice.core.user" "--" *command-line-args*)}
 
   adapter:cli
   {:doc  "CLI for Adapter layer functions. Usage: bb adapter:cli list|describe|run [args...]"
-   :task (apply shell "clojure -M:cli/adapter" "--namespaces" "fcis.adapter.user-store" "--" *command-line-args*)}
+   :task (apply shell "clojure -M:cli/adapter" "--namespaces" "voice.adapter.user-store" "--" *command-line-args*)}
 
   app:cli
   {:doc  "CLI for App layer functions. Usage: bb app:cli list|describe|run [args...]"
-   :task (apply shell "clojure -M:cli/app" "--namespaces" "fcis.app.main" "--" *command-line-args*)}
+   :task (apply shell "clojure -M:cli/app" "--namespaces" "voice.app.main" "--" *command-line-args*)}
+
+  ;; --- Development ---
+  dev
+  {:doc  "Start everything: shadow-cljs + HTTPS proxy + WebSocket server"
+   :task (do (future (shell "npx shadow-cljs watch browser"))
+             (future (shell "node scripts/dev-https-proxy.js"))
+             ;; Small delay so shadow-cljs grabs port 8000 first
+             (Thread/sleep 3000)
+             (shell "clojure -M:server"))}
 
   ;; --- ClojureScript ---
   cljs:watch
   {:doc  "Start shadow-cljs dev server with hot reload (browser at http://localhost:8000)"
    :task (shell "npx shadow-cljs watch browser")}
+
+  dev:https
+  {:doc  "Start HTTPS proxy on :8443 → :8000 (needed for phone mic access over LAN)"
+   :task (shell "node scripts/dev-https-proxy.js")}
 
   cljs:release
   {:doc  "Build optimized ClojureScript bundle"
@@ -46,6 +59,22 @@
   test:cljs
   {:doc  "Run ClojureScript tests via Node.js"
    :task (shell "npx shadow-cljs compile test")}
+
+  ;; --- Voice Relay Server ---
+  server:start
+  {:doc  "Start the Voice Relay server (WebSocket + Whisper on port 8001, override with PORT=XXXX)"
+   :task (shell "clojure -M:server")}
+
+  ;; --- Whisper ---
+  whisper:model
+  {:doc  "Download the medium.en whisper model (~1.5GB, much better accuracy than base)"
+   :task (do (shell "mkdir -p models")
+             (shell "curl -L -o models/ggml-medium.en.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-medium.en.bin"))}
+
+  whisper:model-base
+  {:doc  "Download the base.en whisper model (~142MB, fast but less accurate)"
+   :task (do (shell "mkdir -p models")
+             (shell "curl -L -o models/ggml-base.en.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin"))}
 
   ;; --- PocketBase ---
   pb:install
