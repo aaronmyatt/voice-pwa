@@ -39,5 +39,8 @@ public/js/
 # PocketBase (binary + data)
 .pocketbase/
 
+# ML models (large binary files)
+models/
+
 # Test output
 /tmp/
